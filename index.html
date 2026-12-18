@@ -2,46 +2,99 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title>Karaoke Desk Pro</title>
+<title>Karaoke Desk AST + VK + YT + Lounge BG</title>
 <script src="https://vk.com/js/api/videoplayer.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
   body { background: #111; color: #fff; height: 100vh; overflow: hidden; }
-  
-  /* ЭКРАН ЗАЛА */
-  #tv-mode { width: 100vw; height: 100vh; display: none; background: #000; position: relative; cursor: pointer; }
-  .tv-layer { position: absolute; inset: 0; width: 100%; height: 100%; border: none; opacity: 0; pointer-events: none; transition: opacity 0.2s linear; }
-  .tv-layer.active-layer { pointer-events: auto; }
-  #tv-idle { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle, #222 0%, #000 100%); text-align: center; padding: 20px; z-index: 10; transition: opacity 0.8s ease; }
-  #tv-idle h1 { font-size: 3.5rem; margin-bottom: 12px; letter-spacing: 3px; }
-  #tv-idle p { color: #888; font-size: 1.5rem; }
 
-  /* ПУЛЬТ ВЕДУЩЕГО */
-  #dj-mode { display: flex; flex-direction: column; height: 100vh; padding: 20px; gap: 15px; max-width: 960px; margin: 0 auto; }
-  .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 15px; gap: 10px; flex-wrap: wrap; }
-  .btn { background: #2b5278; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; white-space: nowrap; }
+  /* --- ЭКРАН ЗАЛА (ТВ) --- */
+  #tv-mode { width: 100vw; height: 100vh; display: none; background: #000; position: relative; cursor: pointer; overflow: hidden; }
+  .tv-deck { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; transition: opacity 0.15s linear; }
+  .tv-deck.active-layer { pointer-events: auto; }
+  .deck-iframe { width: 100%; height: 100%; border: none; display: none; }
+
+  /* Сцена AST (облако MP3 + LRC) */
+  .deck-ast {
+    width: 100%; height: 100%; display: none; flex-direction: column;
+    justify-content: space-between; align-items: center; padding: 5vh 6vw;
+    background: linear-gradient(135deg, #0d1b2a, #1b263b, #3a0ca3, #111);
+    background-size: 300% 300%;
+    animation: astBg 14s ease infinite;
+    text-align: center;
+  }
+  @keyframes astBg {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  .ast-header { opacity: 0.85; }
+  .ast-artist { font-size: 1.4rem; color: #90e0ef; text-transform: uppercase; letter-spacing: 3px; }
+  .ast-title { font-size: 2.2rem; font-weight: 700; margin-top: 6px; }
+  .ast-lyrics { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 22px; width: 100%; max-width: 1200px; }
+  .lyric-line { font-size: 2.3rem; font-weight: 600; color: rgba(255,255,255,0.28); transition: all 0.25s ease; min-height: 2.8rem; }
+  .lyric-line.active { font-size: 3.4rem; color: #fff; text-shadow: 0 0 28px rgba(0, 212, 255, 0.85); transform: scale(1.03); }
+  .lyric-line.next { color: rgba(255,255,255,0.55); }
+  .ast-progress-wrap { width: 60%; max-width: 700px; height: 6px; background: rgba(255,255,255,0.15); border-radius: 99px; overflow: hidden; }
+  .ast-progress-bar { width: 0%; height: 100%; background: #00d4ff; transition: width 0.2s linear; }
+
+  #tv-idle { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle, #222 0%, #000 100%); text-align: center; padding: 20px; z-index: 10; transition: opacity 0.8s ease; }
+  #tv-idle h1 { font-size: 4rem; margin-bottom: 12px; letter-spacing: 4px; }
+  #tv-idle p { color: #888; font-size: 1.5rem; }
+  #tv-bg-now { position: absolute; bottom: 28px; font-size: 1rem; color: rgba(255,255,255,0.35); letter-spacing: 1px; }
+
+  /* --- ПУЛЬТ ВЕДУЩЕГО --- */
+  #dj-mode { display: flex; flex-direction: column; height: 100vh; padding: 16px 20px; gap: 12px; max-width: 1120px; margin: 0 auto; }
+  .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 12px; gap: 10px; flex-wrap: wrap; }
+  .bg-bar { background: #1c1c1e; border: 1px solid #2e2e32; border-radius: 10px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .workspace { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; flex: 1; overflow: hidden; }
+  @media (max-width: 820px) { .workspace { grid-template-columns: 1fr; overflow-y: auto; } }
+
+  .btn { background: #2b5278; color: #fff; border: none; padding: 9px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; white-space: nowrap; transition: background 0.15s; }
   .btn:hover { background: #376898; }
+  .btn-ast { background: #6a1b9a; }
+  .btn-ast:hover { background: #8e24aa; }
+  .btn-yt { background: #b71c1c; }
+  .btn-yt:hover { background: #d32f2f; }
   .btn-green { background: #2e7d32; }
   .btn-green:hover { background: #388e3c; }
   .btn-orange { background: #ef6c00; }
   .btn-orange:hover { background: #f57c00; }
   .btn-red { background: #c62828; }
   .btn-red:hover { background: #d32f2f; }
+  .btn-dark { background: #333338; }
+  .btn-dark:hover { background: #44444a; }
 
-  .box { background: #1c1c1e; padding: 15px; border-radius: 12px; display: flex; flex-direction: column; gap: 10px; }
-  .row { display: flex; gap: 10px; align-items: center; }
-  input[type="text"] { flex: 1; background: #2c2c2e; border: 1px solid #444; color: #fff; padding: 10px 14px; border-radius: 8px; font-size: 15px; outline: none; }
+  /* 3 кнопки выбора источника */
+  .source-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .tab-btn { background: #252528; color: #aaa; border: 1px solid #38383c; padding: 11px 10px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 13px; transition: all 0.15s; }
+  .tab-btn:hover { background: #2f2f34; color: #fff; }
+  .tab-btn.active-ast { background: #4a148c; border-color: #ab47bc; color: #fff; }
+  .tab-btn.active-vk { background: #0057b8; border-color: #4da3ff; color: #fff; }
+  .tab-btn.active-yt { background: #9b0000; border-color: #ff5252; color: #fff; }
+
+  .panel { display: none; flex-direction: column; gap: 10px; flex: 1; overflow: hidden; }
+  .panel.active { display: flex; }
+
+  .box { background: #1c1c1e; padding: 14px; border-radius: 12px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  input[type="text"] { flex: 1; background: #2c2c2e; border: 1px solid #444; color: #fff; padding: 9px 12px; border-radius: 8px; font-size: 14px; outline: none; min-width: 0; }
   input[type="text"]:focus { border-color: #4a90e2; }
   input[type="range"] { accent-color: #ef6c00; cursor: pointer; }
 
-  .queue { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-  .item { background: #2c2c2e; padding: 12px 15px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+  .item { background: #2c2c2e; padding: 10px 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .item.active { border: 1px solid #4caf50; background: #1e2e20; }
-  .item-info { display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
-  .item-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .item-url { font-size: 12px; color: #888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .hint { font-size: 13px; color: #aaa; line-height: 1.4; }
+  .item-info { display: flex; flex-direction: column; gap: 3px; overflow: hidden; }
+  .item-title { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; }
+  .item-sub { font-size: 12px; color: #888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hint { font-size: 12px; color: #999; line-height: 1.4; }
   .fade-badge { background: #2c2c2e; padding: 6px 12px; border-radius: 8px; font-size: 13px; display: flex; align-items: center; gap: 8px; border: 1px solid #3a3a3c; }
+
+  .tag { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; flex-shrink: 0; }
+  .tag-ast { background: #8e24aa; color: #fff; }
+  .tag-vk { background: #0077ff; color: #fff; }
+  .tag-yt { background: #ff0000; color: #fff; }
 </style>
 </head>
 <body>
@@ -50,96 +103,335 @@
 <div id="tv-mode">
   <div id="tv-idle">
     <h1>KARAOKE</h1>
-    <p id="tv-next-text">Кликните по экрану один раз для активации звука</p>
+    <p id="tv-next-text">Кликните по экрану один раз для активации звука и фона</p>
+    <div id="tv-bg-now"></div>
   </div>
-  <iframe id="player-0" class="tv-layer" allow="autoplay *; encrypted-media *; fullscreen *; picture-in-picture *;" allowfullscreen></iframe>
-  <iframe id="player-1" class="tv-layer" allow="autoplay *; encrypted-media *; fullscreen *; picture-in-picture *;" allowfullscreen></iframe>
+
+  <!-- Аудио-плеер для внешних MP3-фонов (если укажешь URL) -->
+  <audio id="bg-audio" crossorigin="anonymous"></audio>
+
+  <!-- Дека 0 -->
+  <div id="deck-0" class="tv-deck">
+    <iframe id="iframe-0" class="deck-iframe" allow="autoplay *; encrypted-media *; fullscreen *; picture-in-picture *;" allowfullscreen></iframe>
+    <div id="ast-0" class="deck-ast">
+      <div class="ast-header">
+        <div class="ast-artist" id="ast-artist-0"></div>
+        <div class="ast-title" id="ast-title-0"></div>
+      </div>
+      <div class="ast-lyrics" id="ast-lyrics-0"></div>
+      <div class="ast-progress-wrap"><div class="ast-progress-bar" id="ast-bar-0"></div></div>
+      <audio id="audio-0" crossorigin="anonymous"></audio>
+    </div>
+  </div>
+
+  <!-- Дека 1 -->
+  <div id="deck-1" class="tv-deck">
+    <iframe id="iframe-1" class="deck-iframe" allow="autoplay *; encrypted-media *; fullscreen *; picture-in-picture *;" allowfullscreen></iframe>
+    <div id="ast-1" class="deck-ast">
+      <div class="ast-header">
+        <div class="ast-artist" id="ast-artist-1"></div>
+        <div class="ast-title" id="ast-title-1"></div>
+      </div>
+      <div class="ast-lyrics" id="ast-lyrics-1"></div>
+      <div class="ast-progress-wrap"><div class="ast-progress-bar" id="ast-bar-1"></div></div>
+      <audio id="audio-1" crossorigin="anonymous"></audio>
+    </div>
+  </div>
 </div>
 
-<!-- ПУЛЬТ -->
+<!-- ПУЛЬТ ВЕДУЩЕГО -->
 <div id="dj-mode">
   <div class="header">
     <h2>Пульт Караоке</h2>
     <div class="row">
       <div class="fade-badge">
-        <span>Кроссфейд: <b id="fade-val">3.0</b> сек</span>
+        <span>Кроссфейд: <b id="fade-val">3.0</b> с</span>
         <input type="range" id="fade-sec" min="0" max="8" step="0.5" value="3" oninput="document.getElementById('fade-val').textContent=Number(this.value).toFixed(1)">
       </div>
-      <button class="btn" onclick="openTvWindow()">Открыть окно ТВ</button>
+      <button class="btn" onclick="openTvWindow()">Открыть окно ТВ ↗</button>
     </div>
   </div>
 
-  <div class="box">
-    <div class="hint">1. Поиск трека в VK Видео:</div>
+  <!-- ПАНЕЛЬ ФОНОВОЙ МУЗЫКИ ДЛЯ ЗАСТАВКИ -->
+  <div class="bg-bar">
     <div class="row">
-      <input type="text" id="search-input" placeholder="Название песни и исполнитель..." onkeydown="if(event.key==='Enter') searchVK()">
-      <button class="btn" onclick="searchVK()">Искать в VK</button>
+      <button id="bg-toggle-btn" class="btn btn-green" onclick="toggleBgMusic()">🎵 Фон на заставке: ВКЛ</button>
+      <button class="btn btn-dark" onclick="nextBgTrack()">⏭ След. фон (10)</button>
+      <span id="dj-bg-status" class="hint" style="color:#ccc;">Фон: ожидание экрана ТВ</span>
+    </div>
+    <div class="fade-badge">
+      <span>Громкость фона: <b id="bg-vol-val">35</b>%</span>
+      <input type="range" id="bg-vol" min="0" max="100" step="5" value="35" oninput="updateBgVolume()">
     </div>
   </div>
 
-  <div class="box">
-    <div class="hint">2. Добавление в очередь по ссылке:</div>
-    <div class="row">
-      <input type="text" id="title-input" placeholder="Название трека">
-      <input type="text" id="url-input" placeholder="Вставь ссылку из VK..." onkeydown="if(event.key==='Enter') addToQueue()">
-      <button class="btn btn-green" onclick="addToQueue()">В очередь</button>
-    </div>
-  </div>
+  <div class="workspace">
+    <!-- ЛЕВАЯ КОЛОНКА: ВЫБОР ИСТОЧНИКА -->
+    <div class="box">
+      <div class="source-tabs">
+        <button id="tab-ast" class="tab-btn active-ast" onclick="switchSource('ast')">🎙 База AST</button>
+        <button id="tab-vk" class="tab-btn" onclick="switchSource('vk')">🔵 VK Видео</button>
+        <button id="tab-yt" class="tab-btn" onclick="switchSource('yt')">🔴 YouTube</button>
+      </div>
 
-  <div class="box" style="flex: 1; overflow: hidden;">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-      <b>Очередь песен</b>
-      <div class="row">
-        <button class="btn btn-orange" onclick="playNextSmooth()">Следующий плавно ⏭</button>
-        <button class="btn btn-red" onclick="stopTvSmooth()">Плавный стоп / Заставка</button>
+      <!-- ИСТОЧНИК 1: БАЗА AST (ОБЛАКО) -->
+      <div id="panel-ast" class="panel active">
+        <div class="row">
+          <input type="text" id="catalog-url" placeholder="Ссылка на catalog.json (Cloudflare R2 / GitHub)...">
+          <button class="btn btn-ast" onclick="loadExternalCatalog()">Загрузить</button>
+        </div>
+        <input type="text" id="ast-search" placeholder="Поиск по базе (артист или название)..." oninput="renderAstCatalog()">
+        <div class="list" id="ast-list"></div>
+      </div>
+
+      <!-- ИСТОЧНИК 2: VK ВИДЕО -->
+      <div id="panel-vk" class="panel">
+        <div class="hint">1. Найди караоке-ролик в VK Видео:</div>
+        <div class="row">
+          <input type="text" id="vk-search" placeholder="Название песни..." onkeydown="if(event.key==='Enter') searchVK()">
+          <button class="btn" onclick="searchVK()">Искать в VK</button>
+        </div>
+        <div class="hint">2. Вставь скопированную ссылку в очередь:</div>
+        <input type="text" id="vk-title" placeholder="Название трека для очереди">
+        <div class="row">
+          <input type="text" id="vk-url" placeholder="https://vkvideo.ru/video-..." onkeydown="if(event.key==='Enter') addVkTrack()">
+          <button class="btn btn-green" onclick="addVkTrack()">+ В очередь</button>
+        </div>
+      </div>
+
+      <!-- ИСТОЧНИК 3: YOUTUBE -->
+      <div id="panel-yt" class="panel">
+        <div class="hint">1. Найди караоке-ролик на YouTube:</div>
+        <div class="row">
+          <input type="text" id="yt-search" placeholder="Название песни..." onkeydown="if(event.key==='Enter') searchYT()">
+          <button class="btn btn-yt" onclick="searchYT()">Искать в YT</button>
+        </div>
+        <div class="hint">2. Вставь скопированную ссылку в очередь:</div>
+        <input type="text" id="yt-title" placeholder="Название трека для очереди">
+        <div class="row">
+          <input type="text" id="yt-url" placeholder="https://youtu.be/... или youtube.com/watch?v=..." onkeydown="if(event.key==='Enter') addYtTrack()">
+          <button class="btn btn-green" onclick="addYtTrack()">+ В очередь</button>
+        </div>
       </div>
     </div>
-    <div class="queue" id="queue-list"></div>
+
+    <!-- ПРАВАЯ КОЛОНКА: ОБЩАЯ ОЧЕРЕДЬ -->
+    <div class="box">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <b>Очередь на экран</b>
+        <div class="row">
+          <button class="btn btn-orange" onclick="playNextSmooth()">Следующий ⏭</button>
+          <button class="btn btn-red" onclick="stopTvSmooth()">Стоп / Заставка</button>
+        </div>
+      </div>
+      <div class="list" id="queue-list"></div>
+    </div>
   </div>
 </div>
 
 <script>
-  const channel = new BroadcastChannel('karaoke_sync_pro');
+  const channel = new BroadcastChannel('karaoke_ast_vk_yt');
   const isTv = new URLSearchParams(window.location.search).get('tv') === '1';
-  let queue = JSON.parse(localStorage.getItem('karaoke_queue') || '[]');
-  let currentId = null;
 
+  /* ==================== 10 ФОНОВЫХ ТРЕКОВ ДЛЯ ЗАСТАВКИ ====================
+     Если хочешь вместо встроенного лаунж-синтезатора крутить свои MP3 (например, с Cloudflare R2),
+     просто впиши прямую ссылку в поле url: "https://pub-xxxx.r2.dev/bg1.mp3"
+  */
+  const BG_TRACKS = [
+    { name: '01. Velvet Lounge',     url: '', stepSec: 3.6, filter: 750,  wave: 'triangle', chords: [[130.81, 196.00, 246.94, 329.63], [110.00, 164.81, 220.00, 261.63], [174.61, 220.00, 261.63, 329.63], [196.00, 246.94, 293.66, 392.00]] },
+    { name: '02. Midnight Rhodes',   url: '', stepSec: 4.0, filter: 650,  wave: 'sine',     chords: [[146.83, 220.00, 261.63, 329.63], [196.00, 246.94, 329.63, 392.00], [130.81, 196.00, 246.94, 293.66], [110.00, 164.81, 196.00, 261.63]] },
+    { name: '03. Tokyo Rain',        url: '', stepSec: 4.2, filter: 820,  wave: 'triangle', chords: [[174.61, 220.00, 261.63, 329.63], [164.81, 196.00, 246.94, 293.66], [146.83, 174.61, 220.00, 261.63], [130.81, 164.81, 196.00, 246.94]] },
+    { name: '04. Deep Club Pad',     url: '', stepSec: 3.2, filter: 600,  wave: 'sine',     chords: [[110.00, 130.81, 164.81, 246.94], [146.83, 174.61, 220.00, 293.66], [130.81, 164.81, 196.00, 293.66], [123.47, 146.83, 196.00, 246.94]] },
+    { name: '05. Sunset Boulevard',  url: '', stepSec: 3.8, filter: 900,  wave: 'triangle', chords: [[196.00, 246.94, 293.66, 369.99], [164.81, 196.00, 246.94, 293.66], [130.81, 164.81, 196.00, 246.94], [146.83, 185.00, 220.00, 293.66]] },
+    { name: '06. Warm Vinyl',        url: '', stepSec: 4.4, filter: 580,  wave: 'sine',     chords: [[116.54, 174.61, 220.00, 293.66], [155.56, 196.00, 233.08, 293.66], [130.81, 155.56, 196.00, 233.08], [174.61, 220.00, 261.63, 311.13]] },
+    { name: '07. Neon Drift',        url: '', stepSec: 3.4, filter: 850,  wave: 'triangle', chords: [[130.81, 155.56, 196.00, 233.08], [103.83, 130.81, 155.56, 196.00], [116.54, 146.83, 174.61, 233.08], [98.00,  146.83, 174.61, 233.08]] },
+    { name: '08. Champagne Jazz',    url: '', stepSec: 3.9, filter: 780,  wave: 'sine',     chords: [[164.81, 196.00, 246.94, 329.63], [110.00, 138.59, 196.00, 246.94], [146.83, 185.00, 220.00, 277.18], [123.47, 146.83, 185.00, 220.00]] },
+    { name: '09. Afterparty Chill',  url: '', stepSec: 4.5, filter: 620,  wave: 'sine',     chords: [[185.00, 220.00, 277.18, 329.63], [146.83, 185.00, 220.00, 277.18], [123.47, 146.83, 185.00, 220.00], [164.81, 207.65, 246.94, 329.63]] },
+    { name: '10. Golden Hour',       url: '', stepSec: 4.0, filter: 880,  wave: 'triangle', chords: [[155.56, 196.00, 233.08, 293.66], [130.81, 155.56, 196.00, 233.08], [174.61, 207.65, 261.63, 311.13], [116.54, 174.61, 207.65, 293.66]] }
+  ];
+
+  // Встроенные демо-треки AST
+  const DEMO_CATALOG = [
+    {
+      id: 'demo-1',
+      artist: 'DEMO AST',
+      title: 'Тестовая минусовка #1 (Проверка текста)',
+      audio: 'DEMO_AUDIO_1',
+      lrcText: `[00:00.50]Приготовься... проверка режима AST
+[00:03.50]Фоновая музыка плавно ушла в тишину
+[00:07.00]Строки подсвечиваются точно по таймкодам
+[00:10.50]Нажми «Стоп / Заставка» на пульте
+[00:14.00]И следующий фоновый трек включится сам`
+    },
+    {
+      id: 'demo-2',
+      artist: 'DEMO AST',
+      title: 'Тестовая минусовка #2 (Для кроссфейда)',
+      audio: 'DEMO_AUDIO_2',
+      lrcText: `[00:00.50]Вторая дека плавно вступила в эфир
+[00:04.00]Сюда подтянутся твои MP3 и LRC из Cloudflare R2
+[00:08.00]База открывается по ссылке с любого ноутбука
+[00:12.00]А редкие треки всегда можно добить из VK или YouTube`
+    }
+  ];
+
+  let astCatalog = [...DEMO_CATALOG];
+  let queue = JSON.parse(localStorage.getItem('karaoke_queue_v2') || '[]');
+  let currentId = null;
+  let bgEnabled = true;
+
+  /* ==================== ЛОГИКА ПУЛЬТА ==================== */
   if (!isTv) {
+    const savedCatalogUrl = localStorage.getItem('karaoke_catalog_url');
+    if (savedCatalogUrl) {
+      document.getElementById('catalog-url').value = savedCatalogUrl;
+      loadExternalCatalog(true);
+    }
+    renderAstCatalog();
     renderQueue();
+
+    channel.onmessage = (e) => {
+      if (e.data.type === 'BG_STATUS') {
+        document.getElementById('dj-bg-status').textContent = e.data.text;
+      }
+    };
   }
 
   function openTvWindow() {
     window.open(window.location.pathname + '?tv=1', 'KaraokeTV', 'width=1280,height=720');
   }
 
+  function toggleBgMusic() {
+    bgEnabled = !bgEnabled;
+    const btn = document.getElementById('bg-toggle-btn');
+    btn.textContent = bgEnabled ? '🎵 Фон на заставке: ВКЛ' : '🔇 Фон на заставке: ВЫКЛ';
+    btn.className = bgEnabled ? 'btn btn-green' : 'btn btn-dark';
+    channel.postMessage({ type: 'BG_CONFIG', enabled: bgEnabled, volume: getBgVol() });
+  }
+
+  function getBgVol() {
+    return parseInt(document.getElementById('bg-vol').value, 10) / 100;
+  }
+
+  function updateBgVolume() {
+    const v = document.getElementById('bg-vol').value;
+    document.getElementById('bg-vol-val').textContent = v;
+    channel.postMessage({ type: 'BG_CONFIG', enabled: bgEnabled, volume: getBgVol() });
+  }
+
+  function nextBgTrack() {
+    channel.postMessage({ type: 'BG_NEXT', enabled: bgEnabled, volume: getBgVol() });
+  }
+
+  function switchSource(src) {
+    ['ast', 'vk', 'yt'].forEach(s => {
+      const btn = document.getElementById('tab-' + s);
+      const panel = document.getElementById('panel-' + s);
+      btn.className = 'tab-btn' + (s === src ? ' active-' + s : '');
+      panel.classList.toggle('active', s === src);
+    });
+  }
+
+  async function loadExternalCatalog(silent = false) {
+    const url = document.getElementById('catalog-url').value.trim();
+    if (!url) return;
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (!Array.isArray(data)) throw new Error('JSON должен быть массивом');
+      astCatalog = data;
+      localStorage.setItem('karaoke_catalog_url', url);
+      renderAstCatalog();
+      if (!silent) alert(`База загружена: ${data.length} треков`);
+    } catch (err) {
+      if (!silent) alert('Ошибка загрузки catalog.json: ' + err.message);
+    }
+  }
+
+  function renderAstCatalog() {
+    const q = document.getElementById('ast-search').value.trim().toLowerCase();
+    const list = document.getElementById('ast-list');
+    const filtered = astCatalog.filter(t =>
+      (t.artist + ' ' + t.title).toLowerCase().includes(q)
+    ).slice(0, 60);
+
+    list.innerHTML = filtered.length === 0 ? '<div class="hint">Ничего не найдено</div>' : '';
+    filtered.forEach(t => {
+      const div = document.createElement('div');
+      div.className = 'item';
+      div.innerHTML = `
+        <div class="item-info">
+          <div class="item-title"><span class="tag tag-ast">AST</span> ${t.artist} — ${t.title}</div>
+          <div class="item-sub">${t.audio.startsWith('DEMO') ? 'Встроенное демо' : t.audio}</div>
+        </div>
+        <button class="btn btn-green">+ В очередь</button>
+      `;
+      div.querySelector('button').onclick = () => {
+        queue.push({
+          id: Date.now() + Math.random(),
+          provider: 'ast',
+          artist: t.artist,
+          title: t.title,
+          audio: t.audio,
+          lrc: t.lrc || '',
+          lrcText: t.lrcText || ''
+        });
+        saveAndRenderQueue();
+      };
+      list.appendChild(div);
+    });
+  }
+
   function searchVK() {
-    const q = document.getElementById('search-input').value.trim();
+    const q = document.getElementById('vk-search').value.trim();
     if (!q) return;
-    document.getElementById('title-input').value = q;
+    document.getElementById('vk-title').value = q;
     window.open('https://vkvideo.ru/?q=' + encodeURIComponent(q + ' караоке'), '_blank');
   }
 
-  function parseVkEmbedUrl(rawUrl) {
-    const match = rawUrl.match(/video(-?\d+)_(\d+)/);
-    if (!match) return null;
-    return `https://vk.com/video_ext.php?oid=${match[1]}&id=${match[2]}&hd=2&autoplay=1&js_api=1`;
+  function addVkTrack() {
+    const rawUrl = document.getElementById('vk-url').value.trim();
+    const title = document.getElementById('vk-title').value.trim() || 'VK Трек';
+    const m = rawUrl.match(/video(-?\d+)_(\d+)/);
+    if (!m) return alert('Нужна ссылка вида vk.com/video-12345_67890 или vkvideo.ru/video...');
+    queue.push({
+      id: Date.now() + Math.random(),
+      provider: 'vk',
+      title,
+      rawUrl,
+      embedUrl: `https://vk.com/video_ext.php?oid=${m[1]}&id=${m[2]}&hd=2&autoplay=1&js_api=1`
+    });
+    saveAndRenderQueue();
+    document.getElementById('vk-url').value = '';
+    document.getElementById('vk-title').value = '';
+    document.getElementById('vk-search').value = '';
   }
 
-  function addToQueue() {
-    const rawUrl = document.getElementById('url-input').value.trim();
-    const title = document.getElementById('title-input').value.trim() || 'Без названия';
-    const embedUrl = parseVkEmbedUrl(rawUrl);
+  function searchYT() {
+    const q = document.getElementById('yt-search').value.trim();
+    if (!q) return;
+    document.getElementById('yt-title').value = q;
+    window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(q + ' караоке'), '_blank');
+  }
 
-    if (!embedUrl) {
-      alert('Нужна ссылка вида vk.com/video-12345_67890 или vkvideo.ru/video-12345_67890');
-      return;
-    }
-
-    queue.push({ id: Date.now(), title, rawUrl, embedUrl });
-    saveAndRender();
-    document.getElementById('url-input').value = '';
-    document.getElementById('title-input').value = '';
-    document.getElementById('search-input').value = '';
+  function addYtTrack() {
+    const rawUrl = document.getElementById('yt-url').value.trim();
+    const title = document.getElementById('yt-title').value.trim() || 'YouTube Трек';
+    const m = rawUrl.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+    if (!m) return alert('Не удалось распознать ссылку YouTube.');
+    const origin = location.origin && location.origin !== 'null' ? `&origin=${encodeURIComponent(location.origin)}` : '';
+    queue.push({
+      id: Date.now() + Math.random(),
+      provider: 'yt',
+      title,
+      rawUrl,
+      embedUrl: `https://www.youtube.com/embed/${m[1]}?enablejsapi=1&autoplay=1&rel=0&modestbranding=1${origin}`
+    });
+    saveAndRenderQueue();
+    document.getElementById('yt-url').value = '';
+    document.getElementById('yt-title').value = '';
+    document.getElementById('yt-search').value = '';
   }
 
   function getFadeMs() {
@@ -151,215 +443,446 @@
     if (!track) return;
     currentId = id;
     renderQueue();
-    channel.postMessage({ type: 'CROSSFADE', embedUrl: track.embedUrl, title: track.title, fadeMs: getFadeMs() });
+    channel.postMessage({ type: 'CROSSFADE', track, fadeMs: getFadeMs() });
   }
 
   function playNextSmooth() {
-    if (queue.length === 0) return;
-    if (!currentId) {
-      playTrack(queue[0].id);
-      return;
-    }
+    if (!queue.length) return;
+    if (!currentId) return playTrack(queue[0].id);
     const idx = queue.findIndex(t => t.id === currentId);
-    const nextIdx = (idx + 1 < queue.length) ? idx + 1 : 0;
-    playTrack(queue[nextIdx].id);
+    playTrack(queue[(idx + 1) % queue.length].id);
   }
 
   function removeTrack(id) {
     queue = queue.filter(t => t.id !== id);
     if (currentId === id) currentId = null;
-    saveAndRender();
+    saveAndRenderQueue();
   }
 
   function stopTvSmooth() {
     currentId = null;
     renderQueue();
-    const nextTitle = queue.length > 0 ? `Следующая песня: ${queue[0].title}` : 'Ожидание следующего трека...';
-    channel.postMessage({ type: 'STOP', nextText: nextTitle, fadeMs: getFadeMs() });
+    const nextText = queue.length ? `Следующая песня: ${queue[0].title}` : 'Ожидание следующего трека...';
+    channel.postMessage({ type: 'STOP', nextText, fadeMs: getFadeMs(), bgEnabled, bgVolume: getBgVol() });
   }
 
-  function saveAndRender() {
-    localStorage.setItem('karaoke_queue', JSON.stringify(queue));
+  function saveAndRenderQueue() {
+    localStorage.setItem('karaoke_queue_v2', JSON.stringify(queue));
     renderQueue();
   }
 
   function renderQueue() {
     const list = document.getElementById('queue-list');
-    list.innerHTML = queue.length === 0 ? '<div class="hint">Очередь пуста</div>' : '';
+    list.innerHTML = queue.length === 0 ? '<div class="hint">Очередь пуста — выбери трек слева</div>' : '';
     queue.forEach((t, idx) => {
+      const badge = t.provider === 'ast' ? '<span class="tag tag-ast">AST</span>'
+                  : t.provider === 'yt' ? '<span class="tag tag-yt">YT</span>'
+                  : '<span class="tag tag-vk">VK</span>';
+      const label = t.artist ? `${t.artist} — ${t.title}` : t.title;
       const div = document.createElement('div');
       div.className = 'item' + (t.id === currentId ? ' active' : '');
       div.innerHTML = `
         <div class="item-info">
-          <div class="item-title">${idx + 1}. ${t.title}</div>
-          <div class="item-url">${t.rawUrl}</div>
+          <div class="item-title">${badge} ${idx + 1}. ${label}</div>
+          <div class="item-sub">${t.rawUrl || (t.audio && t.audio.startsWith('DEMO') ? 'Демо AST' : t.audio)}</div>
         </div>
         <div class="row">
-          <button class="btn btn-green" onclick="playTrack(${t.id})">Включить плавно</button>
-          <button class="btn btn-red" onclick="removeTrack(${t.id})">Удалить</button>
+          <button class="btn btn-green" onclick="playTrack(${t.id})">▶</button>
+          <button class="btn btn-red" onclick="removeTrack(${t.id})">✕</button>
         </div>
       `;
       list.appendChild(div);
     });
   }
 
-  /* --- ЛОГИКА ЭКРАНА ТВ --- */
+  /* ==================== ЛОГИКА ЭКРАНА ТВ ==================== */
   if (isTv) {
     document.getElementById('tv-mode').style.display = 'block';
     document.getElementById('dj-mode').style.display = 'none';
-    document.getElementById('tv-mode').addEventListener('click', () => {
-      document.getElementById('tv-next-text').textContent = 'Ожидание следующего трека...';
-    }, { once: true });
 
     let activeDeck = -1;
     let fadeTimer = null;
-    const players = [null, null];
+    const deckProviders = [null, null];
+    const vkPlayers = [null, null];
+    const deckLyrics = [[], []];
 
-    function initPlayerApi(deckIndex, iframeEl, initialVol) {
-      try {
-        if (window.VK && VK.VideoPlayer) {
-          const api = VK.VideoPlayer(iframeEl);
-          players[deckIndex] = api;
-          api.on('inited', () => {
-            try {
-              api.unmute();
-              api.setVolume(initialVol);
-              api.play();
-            } catch (e) {}
-          });
-          api.on('started', () => {
-            try {
-              api.unmute();
-            } catch (e) {}
-          });
-        }
-      } catch (e) {}
+    /* --- ДВИЖОК 10 ФОНОВЫХ ТРЕКОВ --- */
+    let tvBgEnabled = true;
+    let tvBgTargetVol = 0.35;
+    let bgIndex = Math.floor(Math.random() * BG_TRACKS.length);
+    let bgIsPlaying = false;
+    let bgAudioCtx = null;
+    let bgMasterGain = null;
+    let bgSynthInterval = null;
+    let bgAutoNextTimer = null;
+    let bgMp3FadeTimer = null;
+    const bgAudioEl = document.getElementById('bg-audio');
+
+    function ensureAudioCtx() {
+      if (!bgAudioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        bgAudioCtx = new AC();
+        bgMasterGain = bgAudioCtx.createGain();
+        bgMasterGain.gain.value = 0;
+        bgMasterGain.connect(bgAudioCtx.destination);
+      }
+      if (bgAudioCtx.state === 'suspended') {
+        bgAudioCtx.resume().catch(() => {});
+      }
     }
 
-    function applyAudioLevel(deckIndex, vol) {
-      const api = players[deckIndex];
-      if (!api) return;
-      try {
-        if (vol > 0.02) api.unmute();
-        api.setVolume(vol);
-      } catch (e) {}
+    function reportBgStatus(text) {
+      document.getElementById('tv-bg-now').textContent = text ? `♪ ${text}` : '';
+      channel.postMessage({ type: 'BG_STATUS', text: text ? `Играет: ${text}` : 'Фон на паузе' });
     }
 
-    function runCrossfade(newUrl, fadeMs) {
+    function playSynthChord(track, chordIdx) {
+      if (!bgAudioCtx || !bgMasterGain) return;
+      const now = bgAudioCtx.currentTime;
+      const dur = track.stepSec;
+      const notes = track.chords[chordIdx % track.chords.length];
+
+      const filter = bgAudioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(track.filter, now);
+      filter.connect(bgMasterGain);
+
+      notes.forEach((freq, i) => {
+        const osc = bgAudioCtx.createOscillator();
+        const g = bgAudioCtx.createGain();
+        osc.type = i === 0 ? 'sine' : track.wave;
+        osc.frequency.setValueAtTime(freq, now);
+        // Мягкая атака и плавное затухание аккорда
+        const peak = i === 0 ? 0.22 : 0.11;
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(peak, now + 0.65);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur + 0.4);
+        osc.connect(g);
+        g.connect(filter);
+        osc.start(now);
+        osc.stop(now + dur + 0.5);
+      });
+    }
+
+    function stopBgImmediate() {
+      bgIsPlaying = false;
+      clearInterval(bgSynthInterval);
+      clearTimeout(bgAutoNextTimer);
+      clearInterval(bgMp3FadeTimer);
+      bgSynthInterval = null;
+      bgAutoNextTimer = null;
+      bgAudioEl.pause();
+      if (bgMasterGain && bgAudioCtx) {
+        bgMasterGain.gain.cancelScheduledValues(bgAudioCtx.currentTime);
+        bgMasterGain.gain.setValueAtTime(0, bgAudioCtx.currentTime);
+      }
+    }
+
+    function startBgTrack(fadeMs = 2000) {
+      if (!tvBgEnabled || activeDeck !== -1) return;
+      stopBgImmediate();
+      bgIsPlaying = true;
+
+      const track = BG_TRACKS[bgIndex % BG_TRACKS.length];
+      reportBgStatus(track.name);
+
+      if (track.url) {
+        // Режим внешнего MP3
+        bgAudioEl.src = track.url;
+        bgAudioEl.volume = 0;
+        bgAudioEl.play().catch(() => {});
+        const steps = 20;
+        let s = 0;
+        bgMp3FadeTimer = setInterval(() => {
+          s++;
+          bgAudioEl.volume = Math.min(1, (s / steps) * tvBgTargetVol);
+          if (s >= steps) clearInterval(bgMp3FadeTimer);
+        }, Math.max(20, fadeMs / steps));
+      } else {
+        // Режим встроенного лаунж-синтезатора
+        ensureAudioCtx();
+        const now = bgAudioCtx.currentTime;
+        bgMasterGain.gain.cancelScheduledValues(now);
+        bgMasterGain.gain.setValueAtTime(0.0001, now);
+        bgMasterGain.gain.linearRampToValueAtTime(Math.max(0.0001, tvBgTargetVol), now + Math.max(0.1, fadeMs / 1000));
+
+        let chordStep = 0;
+        playSynthChord(track, chordStep++);
+        bgSynthInterval = setInterval(() => {
+          if (bgIsPlaying) playSynthChord(track, chordStep++);
+        }, track.stepSec * 1000);
+
+        // Автопереход к следующему из 10 фонов каждые 2 минуты
+        bgAutoNextTimer = setTimeout(() => {
+          if (bgIsPlaying && activeDeck === -1) {
+            bgIndex = (bgIndex + 1) % BG_TRACKS.length;
+            startBgTrack(2500);
+          }
+        }, 120000);
+      }
+    }
+
+    function fadeOutBg(fadeMs = 1500) {
+      if (!bgIsPlaying) return;
+      bgIsPlaying = false;
+      clearInterval(bgSynthInterval);
+      clearTimeout(bgAutoNextTimer);
+      clearInterval(bgMp3FadeTimer);
+      reportBgStatus('');
+
+      const track = BG_TRACKS[bgIndex % BG_TRACKS.length];
+      if (track.url) {
+        const startV = bgAudioEl.volume;
+        const steps = 20;
+        let s = 0;
+        bgMp3FadeTimer = setInterval(() => {
+          s++;
+          bgAudioEl.volume = Math.max(0, startV * (1 - s / steps));
+          if (s >= steps) {
+            clearInterval(bgMp3FadeTimer);
+            bgAudioEl.pause();
+          }
+        }, Math.max(20, fadeMs / steps));
+      } else if (bgMasterGain && bgAudioCtx) {
+        const now = bgAudioCtx.currentTime;
+        bgMasterGain.gain.cancelScheduledValues(now);
+        bgMasterGain.gain.setValueAtTime(bgMasterGain.gain.value, now);
+        bgMasterGain.gain.linearRampToValueAtTime(0.0001, now + Math.max(0.1, fadeMs / 1000));
+      }
+    }
+
+    bgAudioEl.addEventListener('ended', () => {
+      if (bgIsPlaying && activeDeck === -1) {
+        bgIndex = (bgIndex + 1) % BG_TRACKS.length;
+        startBgTrack(1500);
+      }
+    });
+
+    // Активация звука и автостарт фоновой музыки по первому клику на экране ТВ
+    document.getElementById('tv-mode').addEventListener('click', () => {
+      document.getElementById('tv-next-text').textContent = 'Ожидание следующего трека...';
+      ensureAudioCtx();
+      if (activeDeck === -1 && tvBgEnabled) {
+        startBgTrack(2000);
+      }
+    }, { once: true });
+
+    /* --- ДЕКИ КАРАОКЕ (AST + VK + YT) --- */
+    function createDemoWavUrl(baseFreq) {
+      const sampleRate = 22050, seconds = 20, numSamples = sampleRate * seconds;
+      const buffer = new ArrayBuffer(44 + numSamples * 2);
+      const view = new DataView(buffer);
+      const writeStr = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+      writeStr(0, 'RIFF'); view.setUint32(4, 36 + numSamples * 2, true);
+      writeStr(8, 'WAVE'); writeStr(12, 'fmt '); view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+      writeStr(36, 'data'); view.setUint32(40, numSamples * 2, true);
+      const freqs = [baseFreq, baseFreq * 1.25, baseFreq * 1.5];
+      for (let i = 0; i < numSamples; i++) {
+        const t = i / sampleRate, env = 0.5 + 0.5 * Math.sin(t * 2.5);
+        let s = 0; freqs.forEach(f => s += Math.sin(2 * Math.PI * f * t));
+        view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, (s / 4) * env * 0.4)) * 32767, true);
+      }
+      return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+    }
+
+    function parseLrc(text) {
+      const lines = [];
+      (text || '').split(/\r?\n/).forEach(line => {
+        const m = line.match(/\[(\d+):(\d+(?:\.\d+)?)\](.*)/);
+        if (m) lines.push({ time: parseInt(m[1], 10) * 60 + parseFloat(m[2]), text: m[3].trim() });
+      });
+      return lines.sort((a, b) => a.time - b.time);
+    }
+
+    function renderLyricsForDeck(deckIdx, currentTime) {
+      const lines = deckLyrics[deckIdx];
+      const box = document.getElementById(`ast-lyrics-${deckIdx}`);
+      if (!lines.length) { box.innerHTML = '<div class="lyric-line active">♪ Инструментал ♪</div>'; return; }
+      let activeIdx = -1;
+      for (let i = 0; i < lines.length; i++) { if (currentTime >= lines[i].time) activeIdx = i; else break; }
+      box.innerHTML = `
+        <div class="lyric-line">${activeIdx > 0 ? lines[activeIdx - 1].text : ''}</div>
+        <div class="lyric-line active">${activeIdx >= 0 ? lines[activeIdx].text : '• • •'}</div>
+        <div class="lyric-line next">${lines[activeIdx + 1] ? lines[activeIdx + 1].text : ''}</div>
+        <div class="lyric-line">${lines[activeIdx + 2] ? lines[activeIdx + 2].text : ''}</div>
+      `;
+    }
+
+    [0, 1].forEach(d => {
+      const audio = document.getElementById(`audio-${d}`);
+      audio.addEventListener('timeupdate', () => {
+        renderLyricsForDeck(d, audio.currentTime);
+        if (audio.duration) document.getElementById(`ast-bar-${d}`).style.width = `${(audio.currentTime / audio.duration) * 100}%`;
+      });
+    });
+
+    function sendYtCommand(iframeEl, func, args = []) {
+      if (!iframeEl || !iframeEl.contentWindow) return;
+      iframeEl.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
+    }
+
+    function clearDeck(deckIdx) {
+      if (deckIdx < 0) return;
+      const iframe = document.getElementById(`iframe-${deckIdx}`);
+      const astBox = document.getElementById(`ast-${deckIdx}`);
+      const audio = document.getElementById(`audio-${deckIdx}`);
+      iframe.src = ''; iframe.style.display = 'none';
+      audio.pause(); audio.removeAttribute('src'); audio.load();
+      astBox.style.display = 'none';
+      vkPlayers[deckIdx] = null; deckProviders[deckIdx] = null; deckLyrics[deckIdx] = [];
+    }
+
+    async function loadTrackIntoDeck(deckIdx, track, startVol) {
+      clearDeck(deckIdx);
+      deckProviders[deckIdx] = track.provider;
+      const iframe = document.getElementById(`iframe-${deckIdx}`);
+      const astBox = document.getElementById(`ast-${deckIdx}`);
+      const audio = document.getElementById(`audio-${deckIdx}`);
+
+      if (track.provider === 'ast') {
+        astBox.style.display = 'flex';
+        document.getElementById(`ast-artist-${deckIdx}`).textContent = track.artist || '';
+        document.getElementById(`ast-title-${deckIdx}`).textContent = track.title || '';
+        document.getElementById(`ast-bar-${deckIdx}`).style.width = '0%';
+        let rawLrc = track.lrcText || '';
+        if (!rawLrc && track.lrc) { try { rawLrc = await (await fetch(track.lrc)).text(); } catch (e) {} }
+        deckLyrics[deckIdx] = parseLrc(rawLrc);
+        renderLyricsForDeck(deckIdx, 0);
+        audio.src = track.audio === 'DEMO_AUDIO_1' ? createDemoWavUrl(220)
+                  : track.audio === 'DEMO_AUDIO_2' ? createDemoWavUrl(293.66)
+                  : track.audio;
+        audio.volume = startVol;
+        audio.play().catch(() => {});
+      } else if (track.provider === 'vk') {
+        iframe.style.display = 'block';
+        iframe.src = track.embedUrl;
+        try {
+          if (window.VK && VK.VideoPlayer) {
+            const api = VK.VideoPlayer(iframe);
+            vkPlayers[deckIdx] = api;
+            api.on('inited', () => { try { api.unmute(); api.setVolume(startVol); api.play(); } catch (e) {} });
+            api.on('started', () => { try { api.unmute(); } catch (e) {} });
+          }
+        } catch (e) {}
+      } else if (track.provider === 'yt') {
+        iframe.style.display = 'block';
+        iframe.src = track.embedUrl;
+        iframe.onload = () => {
+          sendYtCommand(iframe, 'unMute');
+          sendYtCommand(iframe, 'setVolume', [Math.round(startVol * 100)]);
+          sendYtCommand(iframe, 'playVideo');
+        };
+      }
+    }
+
+    function setDeckVolume(deckIdx, vol) {
+      const prov = deckProviders[deckIdx];
+      if (!prov) return;
+      const v = Math.max(0, Math.min(1, vol));
+      if (prov === 'ast') document.getElementById(`audio-${deckIdx}`).volume = v;
+      else if (prov === 'vk') { const api = vkPlayers[deckIdx]; if (api) try { if (v > 0.02) api.unmute(); api.setVolume(v); } catch (e) {} }
+      else if (prov === 'yt') { const iframe = document.getElementById(`iframe-${deckIdx}`); if (v > 0.02) sendYtCommand(iframe, 'unMute'); sendYtCommand(iframe, 'setVolume', [Math.round(v * 100)]); }
+    }
+
+    function runCrossfade(track, fadeMs) {
       if (fadeTimer) clearInterval(fadeTimer);
+      // Плавно гасим фоновую музыку, когда стартует песня
+      fadeOutBg(Math.max(800, fadeMs));
 
       const idle = document.getElementById('tv-idle');
       const outDeck = activeDeck;
       const inDeck = activeDeck === 0 ? 1 : 0;
+      const outEl = outDeck !== -1 ? document.getElementById(`deck-${outDeck}`) : null;
+      const inEl = document.getElementById(`deck-${inDeck}`);
 
-      const outEl = outDeck !== -1 ? document.getElementById(`player-${outDeck}`) : null;
-      const inEl = document.getElementById(`player-${inDeck}`);
+      if (outEl) { outEl.style.zIndex = '1'; outEl.classList.remove('active-layer'); }
+      inEl.style.zIndex = '2'; inEl.style.opacity = '0'; inEl.classList.add('active-layer');
 
-      if (outEl) {
-        outEl.style.zIndex = '1';
-        outEl.classList.remove('active-layer');
-      }
-
-      inEl.style.transition = 'none';
-      inEl.style.opacity = '0';
-      inEl.style.zIndex = '2';
-      inEl.classList.add('active-layer');
-
-      players[inDeck] = null;
-      inEl.src = newUrl;
       activeDeck = inDeck;
-
-      const startVol = fadeMs <= 0 ? 1 : 0.05;
-      initPlayerApi(inDeck, inEl, startVol);
+      loadTrackIntoDeck(inDeck, track, fadeMs <= 0 ? 1 : 0.02);
 
       idle.style.opacity = '0';
       setTimeout(() => { if (activeDeck !== -1) idle.style.display = 'none'; }, 800);
 
       if (fadeMs <= 0) {
         inEl.style.opacity = '1';
-        setTimeout(() => applyAudioLevel(inDeck, 1), 500);
-        if (outEl) {
-          outEl.style.opacity = '0';
-          outEl.src = '';
-          players[outDeck] = null;
-        }
+        setTimeout(() => setDeckVolume(inDeck, 1), 400);
+        if (outEl) { outEl.style.opacity = '0'; clearDeck(outDeck); }
         return;
       }
 
       const steps = 30;
-      const stepTime = fadeMs / steps;
-      let currentStep = 0;
-
+      let step = 0;
       fadeTimer = setInterval(() => {
-        currentStep++;
-        const progress = Math.min(currentStep / steps, 1);
-
-        inEl.style.opacity = String(progress);
-        applyAudioLevel(inDeck, progress);
-
-        if (outEl && outDeck !== -1) {
-          outEl.style.opacity = String(1 - progress);
-          applyAudioLevel(outDeck, 1 - progress);
-        }
-
-        if (progress >= 1) {
-          clearInterval(fadeTimer);
-          fadeTimer = null;
-          if (outEl) {
-            outEl.src = '';
-            players[outDeck] = null;
-          }
-        }
-      }, stepTime);
+        step++;
+        const p = Math.min(step / steps, 1);
+        inEl.style.opacity = String(p);
+        setDeckVolume(inDeck, p);
+        if (outEl && outDeck !== -1) { outEl.style.opacity = String(1 - p); setDeckVolume(outDeck, 1 - p); }
+        if (p >= 1) { clearInterval(fadeTimer); fadeTimer = null; if (outEl) clearDeck(outDeck); }
+      }, fadeMs / steps);
     }
 
-    function runFadeOutToIdle(nextText, fadeMs) {
+    function runFadeOut(nextText, fadeMs) {
       if (fadeTimer) clearInterval(fadeTimer);
       const idle = document.getElementById('tv-idle');
       document.getElementById('tv-next-text').textContent = nextText;
       idle.style.display = 'flex';
 
       const outDeck = activeDeck;
-      const outEl = outDeck !== -1 ? document.getElementById(`player-${outDeck}`) : null;
+      const outEl = outDeck !== -1 ? document.getElementById(`deck-${outDeck}`) : null;
       activeDeck = -1;
+
+      // Автоматически переходим к следующему из 10 фоновых треков и плавно выводим его на заставке
+      bgIndex = (bgIndex + 1) % BG_TRACKS.length;
+      if (tvBgEnabled) startBgTrack(Math.max(1200, fadeMs));
 
       if (!outEl || fadeMs <= 0) {
         idle.style.opacity = '1';
-        if (outEl) {
-          outEl.style.opacity = '0';
-          outEl.classList.remove('active-layer');
-          outEl.src = '';
-          players[outDeck] = null;
-        }
+        if (outEl) { outEl.style.opacity = '0'; outEl.classList.remove('active-layer'); clearDeck(outDeck); }
         return;
       }
 
       const steps = 25;
-      const stepTime = fadeMs / steps;
-      let currentStep = 0;
-
+      let step = 0;
       fadeTimer = setInterval(() => {
-        currentStep++;
-        const progress = Math.min(currentStep / steps, 1);
-        idle.style.opacity = String(progress);
-        outEl.style.opacity = String(1 - progress);
-        applyAudioLevel(outDeck, 1 - progress);
-
-        if (progress >= 1) {
-          clearInterval(fadeTimer);
-          fadeTimer = null;
-          outEl.classList.remove('active-layer');
-          outEl.src = '';
-          players[outDeck] = null;
-        }
-      }, stepTime);
+        step++;
+        const p = Math.min(step / steps, 1);
+        idle.style.opacity = String(p);
+        outEl.style.opacity = String(1 - p);
+        setDeckVolume(outDeck, 1 - p);
+        if (p >= 1) { clearInterval(fadeTimer); fadeTimer = null; outEl.classList.remove('active-layer'); clearDeck(outDeck); }
+      }, fadeMs / steps);
     }
 
     channel.onmessage = (e) => {
       if (e.data.type === 'CROSSFADE') {
-        runCrossfade(e.data.embedUrl, e.data.fadeMs);
+        runCrossfade(e.data.track, e.data.fadeMs);
       } else if (e.data.type === 'STOP') {
-        runFadeOutToIdle(e.data.nextText, e.data.fadeMs);
+        if (typeof e.data.bgEnabled === 'boolean') tvBgEnabled = e.data.bgEnabled;
+        if (typeof e.data.bgVolume === 'number') tvBgTargetVol = e.data.bgVolume;
+        runFadeOut(e.data.nextText, e.data.fadeMs);
+      } else if (e.data.type === 'BG_CONFIG') {
+        tvBgEnabled = e.data.enabled;
+        tvBgTargetVol = e.data.volume;
+        if (!tvBgEnabled) {
+          fadeOutBg(600);
+        } else if (activeDeck === -1) {
+          if (!bgIsPlaying) startBgTrack(1200);
+          else {
+            const track = BG_TRACKS[bgIndex % BG_TRACKS.length];
+            if (track.url) bgAudioEl.volume = tvBgTargetVol;
+            else if (bgMasterGain && bgAudioCtx) bgMasterGain.gain.setTargetAtTime(Math.max(0.0001, tvBgTargetVol), bgAudioCtx.currentTime, 0.15);
+          }
+        }
+      } else if (e.data.type === 'BG_NEXT') {
+        tvBgEnabled = e.data.enabled;
+        tvBgTargetVol = e.data.volume;
+        bgIndex = (bgIndex + 1) % BG_TRACKS.length;
+        if (activeDeck === -1 && tvBgEnabled) startBgTrack(1200);
       }
     };
   }
