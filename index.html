@@ -195,7 +195,7 @@
     <div id="tv-bg-indicator">Фон: ожидание клика...</div>
   </div>
 
-  <!-- Дека 0 (iframe создаётся динамически и полностью удаляется при очистке) -->
+  <!-- Дека 0 -->
   <div id="deck-0" class="tv-deck">
     <div id="ast-0" class="ast-stage">
       <div class="ast-header">
@@ -318,7 +318,6 @@
   const isTop = window.self === window.top;
   const isTv = isTop && new URLSearchParams(window.location.search).get('tv') === '1';
 
-  // Если страница случайно открылась внутри чужого/собственного iframe — ничего не запускаем
   if (!isTop) {
     document.body.innerHTML = '';
     throw new Error('Blocked nested iframe execution');
@@ -331,19 +330,18 @@
      Если url пустой — играет встроенный мягкий Web Audio лаунж-синтезатор.
   */
   const BG_TRACKS = [
-    { name: 'Warm Rhodes',    url: '', bpm: 72, chords: [[220,261.63,329.63,392], [174.61,220,261.63,329.63], [196,246.94,293.66,349.23], [164.81,196,246.94,329.63]] },
-    { name: 'Midnight Lounge',url: '', bpm: 68, chords: [[196,233.08,293.66,349.23], [155.56,196,233.08,293.66], [174.61,207.65,261.63,311.13], [146.83,174.61,220,261.63]] },
-    { name: 'Velvet Jazz',    url: '', bpm: 78, chords: [[261.63,329.63,392,493.88], [220,261.63,329.63,392], [293.66,349.23,440,523.25], [196,246.94,293.66,349.23]] },
-    { name: 'Sunset Chill',   url: '', bpm: 70, chords: [[174.61,220,261.63,329.63], [196,246.94,293.66,392], [164.81,196,246.94,329.63], [220,261.63,329.63,440]] },
-    { name: 'Deep Coffee',    url: '', bpm: 64, chords: [[146.83,174.61,220,261.63], [196,246.94,293.66,349.23], [130.81,164.81,196,246.94], [164.81,196,246.94,293.66]] },
-    { name: 'Neon Lobby',     url: '', bpm: 75, chords: [[246.94,293.66,369.99,440], [196,246.94,293.66,369.99], [220,277.18,329.63,415.30], [185,220,277.18,329.63]] },
-    { name: 'Soft Bossa',     url: '', bpm: 82, chords: [[233.08,293.66,349.23,440], [196,233.08,293.66,349.23], [261.63,311.13,392,466.16], [174.61,220,261.63,311.13]] },
-    { name: 'Blue Note',      url: '', bpm: 66, chords: [[164.81,196,246.94,293.66], [196,246.94,293.66,369.99], [146.83,185,220,261.63], [123.47,164.81,196,246.94]] },
-    { name: 'City Lights',    url: '', bpm: 74, chords: [[207.65,261.63,311.13,392], [174.61,207.65,261.63,311.13], [233.08,277.18,349.23,415.30], [155.56,196,233.08,277.18]] },
-    { name: 'Afterhours Pad', url: '', bpm: 62, chords: [[130.81,164.81,196,246.94], [174.61,220,261.63,329.63], [146.83,174.61,220,261.63], [196,246.94,293.66,349.23]] }
+    { name: 'Warm Rhodes',     url: '', bpm: 72, chords: [[220,261.63,329.63,392], [174.61,220,261.63,329.63], [196,246.94,293.66,349.23], [164.81,196,246.94,329.63]] },
+    { name: 'Midnight Lounge', url: '', bpm: 68, chords: [[196,233.08,293.66,349.23], [155.56,196,233.08,293.66], [174.61,207.65,261.63,311.13], [146.83,174.61,220,261.63]] },
+    { name: 'Velvet Jazz',     url: '', bpm: 78, chords: [[261.63,329.63,392,493.88], [220,261.63,329.63,392], [293.66,349.23,440,523.25], [196,246.94,293.66,349.23]] },
+    { name: 'Sunset Chill',    url: '', bpm: 70, chords: [[174.61,220,261.63,329.63], [196,246.94,293.66,392], [164.81,196,246.94,329.63], [220,261.63,329.63,440]] },
+    { name: 'Deep Coffee',     url: '', bpm: 64, chords: [[146.83,174.61,220,261.63], [196,246.94,293.66,349.23], [130.81,164.81,196,246.94], [164.81,196,246.94,293.66]] },
+    { name: 'Neon Lobby',      url: '', bpm: 75, chords: [[246.94,293.66,369.99,440], [196,246.94,293.66,369.99], [220,277.18,329.63,415.30], [185,220,277.18,329.63]] },
+    { name: 'Soft Bossa',      url: '', bpm: 82, chords: [[233.08,293.66,349.23,440], [196,233.08,293.66,349.23], [261.63,311.13,392,466.16], [174.61,220,261.63,311.13]] },
+    { name: 'Blue Note',       url: '', bpm: 66, chords: [[164.81,196,246.94,293.66], [196,246.94,293.66,369.99], [146.83,185,220,261.63], [123.47,164.81,196,246.94]] },
+    { name: 'City Lights',     url: '', bpm: 74, chords: [[207.65,261.63,311.13,392], [174.61,207.65,261.63,311.13], [233.08,277.18,349.23,415.30], [155.56,196,233.08,277.18]] },
+    { name: 'Afterhours Pad',  url: '', bpm: 62, chords: [[130.81,164.81,196,246.94], [174.61,220,261.63,329.63], [146.83,174.61,220,261.63], [196,246.94,293.66,349.23]] }
   ];
 
- 
   function escHtml(str) {
     return String(str || '').replace(/[&<>"']/g, c => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -352,7 +350,7 @@
 
   /* ==================== ЛОГИКА ПУЛЬТА ==================== */
   let queue = JSON.parse(localStorage.getItem('karaoke_queue') || '[]');
-  let astCatalog = [...DEMO_AST_TRACKS];
+  let astCatalog = [];
   let currentId = null;
   let bgEnabled = true;
   let bgVolume = 0.35;
@@ -409,7 +407,7 @@
   async function loadAstCatalog(silent = false) {
     const url = document.getElementById('catalog-url').value.trim();
     if (!url) {
-      astCatalog = [...DEMO_AST_TRACKS];
+      astCatalog = [];
       renderAstCatalog();
       return;
     }
@@ -419,7 +417,7 @@
       const data = await res.json();
       if (!Array.isArray(data)) throw new Error('JSON должен быть массивом треков');
       localStorage.setItem('karaoke_ast_catalog_url', url);
-      astCatalog = [...data, ...DEMO_AST_TRACKS];
+      astCatalog = [...data];
       renderAstCatalog();
       if (!silent) alert(`Загружено треков из базы: ${data.length}`);
     } catch (err) {
@@ -435,11 +433,13 @@
       return !q || text.includes(q);
     });
     if (!filtered.length) {
-      list.innerHTML = '<div class="hint">Ничего не найдено</div>';
+      list.innerHTML = astCatalog.length === 0
+        ? '<div class="hint">База AST не загружена — вставь ссылку на catalog.json выше</div>'
+        : '<div class="hint">Ничего не найдено</div>';
       return;
     }
     list.innerHTML = '';
-    filtered.slice(0, 100).forEach((t, i) => {
+    filtered.slice(0, 100).forEach(t => {
       const div = document.createElement('div');
       div.className = 'cat-item';
       div.innerHTML = `
@@ -461,7 +461,7 @@
       provider: 'ast',
       artist: t.artist || '',
       title: t.artist ? `${t.artist} — ${t.title}` : t.title,
-      rawUrl: t.audio === 'DEMO_AUDIO_1' || t.audio === 'DEMO_AUDIO_2' ? 'Встроенный демо-трек AST' : t.audio,
+      rawUrl: t.audio,
       audio: t.audio,
       lrc: t.lrc || '',
       lrcText: t.lrcText || ''
@@ -612,7 +612,6 @@
     const vkPlayers = [null, null];
     const deckProviders = [null, null];
     const deckLyrics = [[], []];
-    const deckBlobUrls = [null, null];
 
     /* --- Фоновая музыка (10 треков: MP3 или Web Audio лаунж) --- */
     let bgCtx = null;
@@ -786,42 +785,6 @@
       }
     });
 
-    /* --- Демо WAV генератор для AST --- */
-    function createDemoWavUrl(baseFreq) {
-      const sampleRate = 22050;
-      const duration = 18;
-      const numSamples = sampleRate * duration;
-      const buffer = new ArrayBuffer(44 + numSamples * 2);
-      const view = new DataView(buffer);
-      const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
-
-      writeStr(0, 'RIFF');
-      view.setUint32(4, 36 + numSamples * 2, true);
-      writeStr(8, 'WAVE');
-      writeStr(12, 'fmt ');
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, 1, true);
-      view.setUint32(24, sampleRate, true);
-      view.setUint32(28, sampleRate * 2, true);
-      view.setUint16(32, 2, true);
-      view.setUint16(34, 16, true);
-      writeStr(36, 'data');
-      view.setUint32(40, numSamples * 2, true);
-
-      const ratios = [1, 1.25, 1.5, 1.125];
-      for (let i = 0; i < numSamples; i++) {
-        const t = i / sampleRate;
-        const bar = Math.floor(t / 3.5) % ratios.length;
-        const f = baseFreq * ratios[bar];
-        const env = Math.min(1, t * 2) * Math.min(1, (duration - t) * 2);
-        const sample = (Math.sin(2 * Math.PI * f * t) * 0.25 +
-                        Math.sin(2 * Math.PI * f * 1.5 * t) * 0.12) * env;
-        view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, sample)) * 32767, true);
-      }
-      return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
-    }
-
     /* --- Парсер и рендер .lrc для AST --- */
     function parseLrc(raw) {
       const lines = [];
@@ -905,10 +868,6 @@
       audio.pause();
       audio.removeAttribute('src');
       audio.load();
-      if (deckBlobUrls[deckIdx]) {
-        URL.revokeObjectURL(deckBlobUrls[deckIdx]);
-        deckBlobUrls[deckIdx] = null;
-      }
 
       astBox.style.display = 'none';
       deckEl.style.opacity = '0';
@@ -952,16 +911,7 @@
         deckLyrics[deckIdx] = parseLrc(rawLrc);
         renderLyricsForDeck(deckIdx, 0);
 
-        let audioSrc = track.audio;
-        if (track.audio === 'DEMO_AUDIO_1') {
-          audioSrc = createDemoWavUrl(220);
-          deckBlobUrls[deckIdx] = audioSrc;
-        } else if (track.audio === 'DEMO_AUDIO_2') {
-          audioSrc = createDemoWavUrl(293.66);
-          deckBlobUrls[deckIdx] = audioSrc;
-        }
-
-        audio.src = audioSrc;
+        audio.src = track.audio;
         audio.volume = Math.max(0, Math.min(1, startVol));
         audio.play().catch(() => {});
       } else if (provider === 'vk') {
